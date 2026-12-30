@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Compound interest calculator</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>Compound interest calculator</h1>
+
+  <h2>Your numbers</h2>
+  <form id="inputs" onsubmit="return false">
+    <label>First deposit $<input name="first" inputmode="decimal"></label>
+    <label>Rate of return %<input name="rate" inputmode="text"></label>
+    <label>Yearly deposit after $<input name="yearly" inputmode="decimal"></label>
+    <label>Deposit until year #<input name="until" inputmode="numeric"></label>
+    <label>Starting age<input name="age" inputmode="numeric"></label>
+    <label>First year<input name="startYear" inputmode="numeric"></label>
+    <label>Years to show (max 100)<input name="years" inputmode="numeric"></label>
+    <label>Dividend %<input name="dividend" inputmode="decimal"></label>
+  </form>
+  <div id="changes"></div>
+  <button id="add" type="button">Change the rate for one year</button>
+
+  <h2 id="after"></h2>
+  <p id="total"></p>
+  <dl id="facts"></dl>
+  <svg id="chart" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Grand total by year"><polyline id="line"/></svg>
+
+  <h2>Year by year</h2>
+  <div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
+  <button id="more" type="button"></button>
+
+  <p class="note"><span id="dividend-note">Dividend is a percent of the grand total, shown on its own. It is not added back in.<br></span>Estimates only. Returns are assumed, not guaranteed.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

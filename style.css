@@ -1,0 +1,35 @@
+/* Change the look here. Colours and fonts are at the top. */
+:root {
+  --background: #ffffff;
+  --text: #222222;
+  --soft-text: #666666;
+  --accent: #2f7d68;
+  --lines: #e6e6e6;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --corner: 8px;
+  --page-width: 980px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.5 var(--font); }
+main { max-width: var(--page-width); margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 28px; line-height: 1.2; }
+h2 { font-size: 20px; margin-top: 40px; }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; align-items: end; }
+label { display: grid; gap: 4px; font-size: 14px; color: var(--soft-text); min-width: 0; }
+input { width: 100%; min-width: 0; padding: 10px 12px; font: inherit; color: var(--text); border: 1px solid var(--lines); border-radius: var(--corner); }
+button { margin-top: 16px; padding: 10px 14px; font: inherit; background: var(--background); color: var(--accent); border: 1px solid var(--accent); border-radius: var(--corner); cursor: pointer; }
+.change { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 12px; max-width: 420px; }
+#total { font-size: 36px; font-weight: 700; margin: 0 0 12px; overflow-wrap: anywhere; }
+dl { margin: 0; }
+dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--lines); }
+dt { color: var(--soft-text); }
+dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+#chart { width: 100%; height: 200px; margin-top: 24px; }
+#line { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--lines); }
+th { color: var(--soft-text); font-weight: 500; }
+.note { margin-top: 32px; font-size: 13px; color: var(--soft-text); }
+@media (min-width: 768px) { form { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 599px) { .wide { display: none; } th, td { padding: 9px 3px; } }
