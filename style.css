@@ -33,3 +33,18 @@ th { color: var(--soft-text); font-weight: 500; }
 .note { margin-top: 32px; font-size: 13px; color: var(--soft-text); }
 @media (min-width: 768px) { form { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 599px) { .wide { display: none; } th, td { padding: 9px 3px; } }
+
+/* S&P 500 history */
+.choice { display: flex; gap: 8px; flex-wrap: wrap; }
+.choice button { margin-top: 0; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--background); }
+.range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; max-width: 420px; margin-top: 16px; align-items: end; }
+select { width: 100%; padding: 10px 12px; font: inherit; color: var(--text); background: var(--background); border: 1px solid var(--lines); border-radius: var(--corner); }
+summary { cursor: pointer; padding: 10px 0; color: var(--accent); }
+#years { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; }
+#years button { margin: 0; padding: 6px; font-size: 14px; }
+small { display: block; font-size: 11px; opacity: 0.75; }
+.check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; }
+.check input { width: auto; margin-top: 4px; }
+#history .note { margin-top: 12px; }
+a { color: var(--accent); }

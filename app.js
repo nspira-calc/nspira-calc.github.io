@@ -1,5 +1,5 @@
 // The calculator's math and behaviour. To change only the look, edit style.css instead.
-const DEFAULTS = { first: '10,000', rate: '4', yearly: '0', until: '1', age: '0', startYear: '2027', years: '100', dividend: '0', changes: [] };
+const DEFAULTS = { first: '10,000', rate: '4', yearly: '0', until: '1', age: '0', startYear: '2027', years: '100', dividend: '0', changes: [], source: 'mine', picked: [], repeat: false };
 
 function project(p) {
   let total = 0, cum = 0, sum = 0, logs = 0;
@@ -7,14 +7,17 @@ function project(p) {
     const yr = i + 1;
     const deposit = yr === 1 ? p.first : yr <= p.lastDepositYear ? p.yearly : 0;
     const change = p.overrides.find((o) => o.year === yr);
-    const rate = change ? change.rate : p.rate;
+    const n = p.history.length;
+    const past = n && (p.repeat || yr <= n) ? p.history[(yr - 1) % n] : null;
+    const rate = change ? change.rate : past ? SP500[past] / 100 : p.rate;
+    const spYear = !change && past ? past : '';
     const beginning = total + deposit;
     const interest = beginning * rate;
     total = beginning + interest;
     cum += deposit;
     sum += rate;
     logs += Math.log(1 + rate);
-    return { yr, age: p.age + yr, year: p.startYear ? p.startYear + i : 0, deposit, cum, beginning, rate, interest, total,
+    return { spYear, yr, age: p.age + yr, year: p.startYear ? p.startYear + i : 0, deposit, cum, beginning, rate, interest, total,
       dividend: total * p.dividend, average: sum / yr, geometric: Math.exp(logs / yr) - 1 };
   });
 }
@@ -58,6 +61,7 @@ function draw() {
     age: Math.round(num(form.age)), startYear: Math.round(num(form.startYear)),
     first: num(form.first), yearly: num(form.yearly), lastDepositYear: Math.round(num(form.until)),
     rate: clamp(num(form.rate), -99, 100) / 100, dividend: num(form.dividend) / 100, years,
+    history: form.source === 'sp' ? [...form.picked].sort((a, b) => a - b) : [], repeat: form.repeat,
     overrides: form.changes.filter((c) => c.year && c.rate).map((c) => ({ year: num(c.year), rate: clamp(num(c.rate), -99, 100) / 100 })),
   });
   const last = rows[rows.length - 1];
@@ -71,7 +75,7 @@ function draw() {
   $('line').setAttribute('points', rows.map((r, i) => `${(i / Math.max(rows.length - 1, 1)) * 600},${196 - (r.total / max) * 190}`).join(' '));
 
   const columns = [['Year', (r) => r.year || ''], ['Age', (r) => r.age], ['Yr #', (r) => r.yr], ['Deposits', (r) => money(r.deposit)],
-    ['Cum. dep.', (r) => money(r.cum)], ['Beginning total', (r) => money(r.beginning)], ['ROR', (r) => pct(r.rate)],
+    ['Cum. dep.', (r) => money(r.cum)], ['Beginning total', (r) => money(r.beginning)], ['ROR', (r) => pct(r.rate) + (r.spYear ? `<small>${r.spYear}</small>` : '')],
     ['Interest', (r) => money(r.interest)], ['Grand total', (r) => money(r.total)], ['Dividend', (r) => money(r.dividend)]]
     .filter(([h]) => h !== 'Dividend' || num(form.dividend) !== 0);
   // These columns are left out on a phone so the grand total stays on screen.
@@ -89,5 +93,42 @@ for (const input of $('inputs').elements) {
 }
 $('add').onclick = () => { form.changes = [...form.changes, { year: '', rate: '' }]; save(); drawChanges(); };
 $('more').onclick = () => { showAll = !showAll; draw(); };
+// S&P 500 history controls
+const HISTORY = Object.keys(SP500).map(Number);
+function drawHistory() {
+  const on = form.source === 'sp';
+  $('history').hidden = !on;
+  $('sp').setAttribute('aria-pressed', on);
+  $('mine').setAttribute('aria-pressed', !on);
+  $('repeat').checked = form.repeat;
+  for (const b of $('years').children) b.setAttribute('aria-pressed', form.picked.includes(Number(b.dataset.year)));
+  const count = form.picked.length;
+  $('picked').textContent = count
+    ? `${count} ${count === 1 ? 'year' : 'years'} chosen, from ${Math.min(...form.picked)} to ${Math.max(...form.picked)}.`
+    : 'No years chosen yet, so my own rate is used.';
+}
+function change(patch) { form = { ...form, ...patch }; save(); drawHistory(); draw(); }
+for (const y of HISTORY) {
+  $('from').add(new Option(y, y));
+  $('to').add(new Option(y, y));
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.year = y;
+  b.innerHTML = `${y}<small>${SP500[y]}%</small>`;
+  b.onclick = () => change({ picked: form.picked.includes(y) ? form.picked.filter((x) => x !== y) : [...form.picked, y] });
+  $('years').append(b);
+}
+$('from').value = 2000;
+$('to').value = 2025;
+$('mine').onclick = () => change({ source: 'mine' });
+$('sp').onclick = () => change({ source: 'sp' });
+$('use').onclick = () => {
+  const [a, b] = [Number($('from').value), Number($('to').value)].sort((x, y) => x - y);
+  change({ picked: HISTORY.filter((y) => y >= a && y <= b) });
+};
+$('clear').onclick = () => change({ picked: [] });
+$('repeat').onchange = () => change({ repeat: $('repeat').checked });
+
+drawHistory();
 drawChanges();
 draw();

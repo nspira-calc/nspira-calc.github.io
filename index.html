@@ -11,6 +11,27 @@
 <main>
   <h1>Compound interest calculator</h1>
 
+  <h2>Returns</h2>
+  <div class="choice" role="group" aria-label="Where the returns come from">
+    <button type="button" id="mine">My own rate</button>
+    <button type="button" id="sp">S&amp;P 500 history</button>
+  </div>
+  <div id="history" hidden>
+    <div class="range">
+      <label>From<select id="from"></select></label>
+      <label>To<select id="to"></select></label>
+      <button type="button" id="use">Use these years</button>
+      <button type="button" id="clear">Clear</button>
+    </div>
+    <p class="note" id="picked"></p>
+    <details>
+      <summary>Pick single years</summary>
+      <div id="years"></div>
+    </details>
+    <label class="check"><input type="checkbox" id="repeat"> When the chosen years run out, start them again (otherwise my own rate is used)</label>
+    <p class="note">S&amp;P 500 total returns with dividends, 1928 to 2025, from <a href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html">Aswath Damodaran, NYU Stern</a>. Chosen years are applied oldest first. A rate you change for one year still wins. Past returns do not predict future returns.</p>
+  </div>
+
   <h2>Your numbers</h2>
   <form id="inputs" onsubmit="return false">
     <label>First deposit $<input name="first" inputmode="decimal"></label>
@@ -36,6 +57,7 @@
 
   <p class="note"><span id="dividend-note">Dividend is a percent of the grand total, shown on its own. It is not added back in.<br></span>Estimates only. Returns are assumed, not guaranteed.</p>
 </main>
+<script src="sp500.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
