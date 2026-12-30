@@ -1,19 +1,28 @@
 // The calculator's math and behaviour. To change only the look, edit style.css instead.
-const DEFAULTS = { first: '10,000', rate: '4', yearly: '0', until: '1', age: '0', startYear: '2027', years: '100', dividend: '0', changes: [], source: 'mine', picked: [], repeat: false };
+const DEFAULTS = { first: '10,000', rate: '4', yearly: '0', until: '1', age: '0', startYear: '2027', years: '100', dividend: '0', changes: [], source: 'mine', picked: [], repeat: false, frequency: 'yearly', monthly: '500', monthlyUntil: '100' };
 
 function project(p) {
   let total = 0, cum = 0, sum = 0, logs = 0;
   return Array.from({ length: p.years }, (_, i) => {
     const yr = i + 1;
-    const deposit = yr === 1 ? p.first : yr <= p.lastDepositYear ? p.yearly : 0;
+    const monthly = p.monthly !== null;
+    const each = monthly && yr <= p.lastMonthlyYear ? p.monthly : 0;
+    const deposit = monthly ? (yr === 1 ? p.first : 0) + each * 12 : yr === 1 ? p.first : yr <= p.lastDepositYear ? p.yearly : 0;
     const change = p.overrides.find((o) => o.year === yr);
     const n = p.history.length;
     const past = n && (p.repeat || yr <= n) ? p.history[(yr - 1) % n] : null;
     const rate = change ? change.rate : past ? SP500[past] / 100 : p.rate;
     const spYear = !change && past ? past : '';
     const beginning = total + deposit;
-    const interest = beginning * rate;
-    total = beginning + interest;
+    if (monthly) {
+      // Own rate: a twelfth each month. S&P year: the monthly step that adds up to that year's real return.
+      const step = spYear ? Math.pow(1 + rate, 1 / 12) - 1 : rate / 12;
+      if (yr === 1) total += p.first;
+      for (let m = 0; m < 12; m++) total = (total + each) * (1 + step);
+    } else {
+      total = beginning * (1 + rate);
+    }
+    const interest = total - beginning;
     cum += deposit;
     sum += rate;
     logs += Math.log(1 + rate);
@@ -61,6 +70,7 @@ function draw() {
     age: Math.round(num(form.age)), startYear: Math.round(num(form.startYear)),
     first: num(form.first), yearly: num(form.yearly), lastDepositYear: Math.round(num(form.until)),
     rate: clamp(num(form.rate), -99, 100) / 100, dividend: num(form.dividend) / 100, years,
+    monthly: form.frequency === 'monthly' ? num(form.monthly) : null, lastMonthlyYear: Math.round(num(form.monthlyUntil)),
     history: form.source === 'sp' ? [...form.picked].sort((a, b) => a - b) : [], repeat: form.repeat,
     overrides: form.changes.filter((c) => c.year && c.rate).map((c) => ({ year: num(c.year), rate: clamp(num(c.rate), -99, 100) / 100 })),
   });
@@ -93,6 +103,19 @@ for (const input of $('inputs').elements) {
 }
 $('add').onclick = () => { form.changes = [...form.changes, { year: '', rate: '' }]; save(); drawChanges(); };
 $('more').onclick = () => { showAll = !showAll; draw(); };
+// Yearly or monthly deposits
+function drawFrequency() {
+  const monthly = form.frequency === 'monthly';
+  $('monthlyMode').setAttribute('aria-pressed', monthly);
+  $('yearlyMode').setAttribute('aria-pressed', !monthly);
+  $('monthly-note').hidden = !monthly;
+  for (const el of document.querySelectorAll('.monthly-only')) el.hidden = !monthly;
+  for (const el of document.querySelectorAll('.yearly-only')) el.hidden = monthly;
+}
+for (const [id, frequency] of [['yearlyMode', 'yearly'], ['monthlyMode', 'monthly']]) {
+  $(id).onclick = () => { form.frequency = frequency; save(); drawFrequency(); draw(); };
+}
+
 // S&P 500 history controls
 const HISTORY = Object.keys(SP500).map(Number);
 function drawHistory() {
@@ -129,6 +152,7 @@ $('use').onclick = () => {
 $('clear').onclick = () => change({ picked: [] });
 $('repeat').onchange = () => change({ repeat: $('repeat').checked });
 
+drawFrequency();
 drawHistory();
 drawChanges();
 draw();

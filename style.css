@@ -48,3 +48,7 @@ small { display: block; font-size: 11px; opacity: 0.75; }
 .check input { width: auto; margin-top: 4px; }
 #history .note { margin-top: 12px; }
 a { color: var(--accent); }
+
+/* Keeps hidden fields hidden */
+[hidden] { display: none !important; }
+#inputs { margin-top: 16px; }

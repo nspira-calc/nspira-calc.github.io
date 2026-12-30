@@ -33,11 +33,18 @@
   </div>
 
   <h2>Your numbers</h2>
+  <div class="choice" role="group" aria-label="How often you deposit">
+    <button type="button" id="yearlyMode">Yearly deposits</button>
+    <button type="button" id="monthlyMode">Monthly deposits</button>
+  </div>
+  <p class="note" id="monthly-note">Monthly deposits go in at the start of each month and growth compounds monthly. Your own rate is divided by 12, so it earns a bit more than the same rate once a year (4% works out to 4.07%). S&amp;P 500 years are split so each year still matches its real return.</p>
   <form id="inputs" onsubmit="return false">
     <label>First deposit $<input name="first" inputmode="decimal"></label>
     <label>Rate of return %<input name="rate" inputmode="text"></label>
-    <label>Yearly deposit after $<input name="yearly" inputmode="decimal"></label>
-    <label>Deposit until year #<input name="until" inputmode="numeric"></label>
+    <label class="yearly-only">Yearly deposit after $<input name="yearly" inputmode="decimal"></label>
+    <label class="monthly-only">Monthly deposit $<input name="monthly" inputmode="decimal"></label>
+    <label class="yearly-only">Deposit until year #<input name="until" inputmode="numeric"></label>
+    <label class="monthly-only">Monthly until year #<input name="monthlyUntil" inputmode="numeric"></label>
     <label>Starting age<input name="age" inputmode="numeric"></label>
     <label>First year<input name="startYear" inputmode="numeric"></label>
     <label>Years to show (max 100)<input name="years" inputmode="numeric"></label>
